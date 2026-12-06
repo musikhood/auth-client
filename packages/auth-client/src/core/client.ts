@@ -453,11 +453,12 @@ export function createAuthClient(config: AuthClientConfig): AuthClient {
           url: ENDPOINTS.mfaEnrollmentConfirm,
           data: await withDevice({ enrollment_token: input.enrollmentToken, code: input.code }),
         })
+        // A session was started when the server sent the token expirations (the tokens
+        // themselves are only in the HttpOnly cookies — audit W3). Older servers also
+        // sent `token` in the body; it still counts as a session.
         const session: TokenResponse | null =
-          typeof res.token === 'string' && typeof res.refresh_token === 'string'
+          typeof res.token_expiration === 'number' || typeof res.token === 'string'
             ? {
-                token: res.token,
-                refresh_token: res.refresh_token,
                 refresh_token_expiration: res.refresh_token_expiration ?? 0,
                 token_expiration: res.token_expiration ?? 0,
               }
