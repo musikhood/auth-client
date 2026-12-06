@@ -82,9 +82,14 @@ export type MfaEnrollmentRequiredPayload = {
   enrollmentUrl: string | null
 }
 
+// Session tokens live ONLY in the HttpOnly cookies (BEARER, refresh_token). auth_core
+// stopped returning `token` / `refresh_token` in the body (audit W3, 2026-12); they stay
+// optional here only for older auth servers. Never read them — use the cookies.
 export type TokenResponse = {
-  token: string
-  refresh_token: string
+  /** @deprecated no longer sent by auth_core — the session is in the HttpOnly cookies */
+  token?: string
+  /** @deprecated no longer sent by auth_core — the session is in the HttpOnly cookies */
+  refresh_token?: string
   refresh_token_expiration: number
   token_expiration: number
 }

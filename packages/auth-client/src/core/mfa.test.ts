@@ -293,13 +293,38 @@ describe('/me i interceptor — step-up / enrollment / device', () => {
 
     expect(res.recoveryCodes).toEqual(['aaaaa-bbbbb'])
     expect(res.returnUrl).toBe('https://panel.example.com')
-    expect(res.session?.token).toBeTypeOf('string')
+    expect(res.session?.token_expiration).toBeTypeOf('number')
+    // Tokens are never copied out of the response into JS (cookies only).
+    expect(res.session).not.toHaveProperty('token')
     expect(onLogin).toHaveBeenCalledOnce()
     expect(state.captured.enrollmentConfirm?.body).toMatchObject({
       enrollment_token: 'enr',
       code: '123456',
     })
     expect(state.captured.enrollmentConfirm?.body?.device).toBeTypeOf('object')
+  })
+
+  it('confirmMfaEnrollment: sesja bez tokenów w body (auth_core po W3) → session + event login', async () => {
+    state.enrollmentConfirmResponse = {
+      status: 200,
+      body: {
+        recovery_codes: ['x'],
+        return_url: 'https://panel.example.com',
+        refresh_token_expiration: 9999999999,
+        token_expiration: 9999999999,
+      },
+    }
+    const client = newClient()
+    const onLogin = vi.fn()
+    client.on('login', onLogin)
+
+    const res = await client.confirmMfaEnrollment({ enrollmentToken: 'enr', code: '123456' })
+
+    expect(res.session).toEqual({
+      refresh_token_expiration: 9999999999,
+      token_expiration: 9999999999,
+    })
+    expect(onLogin).toHaveBeenCalledOnce()
   })
 
   it('confirmMfaEnrollment bez sesji (link bundla / stary serwer) → session null, bez eventu login', async () => {

@@ -5,7 +5,7 @@ wariant maszynowy, `security.yaml`, encja User, pełne pułapki) jest w bundlu:
 `vendor/musikhood/auth-client-bundle/AI_INTEGRATION.md`
 ([GitHub](https://github.com/musikhood/auth-client-bundle/blob/main/AI_INTEGRATION.md)). Ludzki opis: [README](./README.md).
 
-Wersja: `@musikhood-dev/auth-client` **^2.3.1** (React Router 7 albo Vue 3; TanStack Query 5).
+Wersja: `@musikhood-dev/auth-client` **^2.3.2** (React Router 7 albo Vue 3; TanStack Query 5).
 
 **Konkretne adresy i dane panelu Twojej organizacji:** dokument integracji w Work HUB
 (`project_context_get(doc="AUTH_INTEGRATION.md")` w projekcie auth servera) i baza dostępów (`secret_to_env`).
@@ -35,13 +35,13 @@ Brakuje → zatrzymaj się i zapytaj.
 | (b) bezpośrednio do auth servera | panel bez własnego backendu | URL auth servera, np. `https://auth.example.com` (dev: `https://auth-dev.example.com`) |
 
 Serwis bez UI (X-Api-Token) i backend (a) → instrukcja w bundlu.
-**Panel ma już własne komponenty 2FA?** Nie uruchamiaj `init` — tylko `npm i @musikhood-dev/auth-client@^2.3.1`
+**Panel ma już własne komponenty 2FA?** Nie uruchamiaj `init` — tylko `npm i @musikhood-dev/auth-client@^2.3.2`
 (naprawia dialogi 2FA poza `<AuthBoundary>`), `tsc` + build, test step-upu.
 
 ## Kroki
 
 ```bash
-npm i @musikhood-dev/auth-client@^2.3.1 @tanstack/vue-query   # React: @tanstack/react-query
+npm i @musikhood-dev/auth-client@^2.3.2 @tanstack/vue-query   # React: @tanstack/react-query
 npx @musikhood-dev/auth-client init --dry-run                  # przeczytaj cały raport, zapisz plan
 npx @musikhood-dev/auth-client init                            # bez --force (nadpisuje — tylko za zgodą)
 ```

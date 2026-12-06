@@ -4,6 +4,21 @@ Wszystkie istotne zmiany w `@musikhood-dev/auth-client`.
 
 Format luźno wg [Keep a Changelog](https://keepachangelog.com/); wersjonowanie semver.
 
+## [2.3.2]
+
+Patch, wstecznie zgodny. Przygotowanie pod auth_core bez tokenów w body (audyt W3, 2026-12).
+
+### Changed
+
+- **Tokeny sesji tylko w ciasteczkach HttpOnly.** `TokenResponse.token` / `refresh_token` są opcjonalne i
+  oznaczone `@deprecated` — auth_core przestaje je zwracać w body loginu / refreshu / 2FA. Paczka nigdy ich nie
+  używała do autoryzacji (sesja = ciasteczka `BEARER` + `refresh_token`).
+- `confirmMfaEnrollment` rozpoznaje nową sesję po `token_expiration` (nowy auth_core) albo po `token` (starszy) —
+  bez tej zmiany po konfiguracji 2FA na nowym auth_core `session` byłoby `null` i nie poszedłby event `login`.
+  `session` nie zawiera już tokenów, tylko czasy wygaśnięcia.
+- auth_core nie zwraca też w body loginu / refreshu `id`, `email`, `roles` (globalne role). Paczka ich nie
+  typowała ani nie czytała — user i role panelu zawsze z `/api/v1/user/me`.
+
 ## [2.3.1]
 
 Patch, wstecznie zgodny. Poprawki z pilotażu w panelu Vue 3 + shadcn-vue logującym się wprost do auth servera.
