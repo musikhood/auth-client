@@ -98,6 +98,17 @@ describe('getTurnstileConfig', () => {
     expect(await client().getTurnstileConfig()).toEqual({ enabled: false })
   })
 
+  it('401 from an older backend (route not public): no refresh, no session end', async () => {
+    state.turnstileResponse = { status: 401, body: { error: 'JWT Token not found' } }
+    const c = client()
+    const onUnauthorized = vi.fn()
+    c.on('unauthorized', onUnauthorized)
+
+    await expect(c.getTurnstileConfig()).rejects.toBeTruthy()
+    expect(state.refreshCalls).toBe(0)
+    expect(onUnauthorized).not.toHaveBeenCalled()
+  })
+
   it('backend down → throws (login would fail anyway)', async () => {
     state.turnstileResponse = { status: 503, body: { error: 'down', code: 'auth_unavailable' } }
 

@@ -4,6 +4,13 @@ Wszystkie istotne zmiany w `@musikhood-dev/auth-client`.
 
 Format luźno wg [Keep a Changelog](https://keepachangelog.com/); wersjonowanie semver.
 
+## [2.4.2]
+
+### Fixed
+
+- 401 z `GET /api/login/turnstile` (starszy backend, na którym trasa nie jest jeszcze publiczna) nie odpala
+  odświeżenia sesji ani zdarzenia `unauthorized` — strona logowania działa dalej bez widgetu.
+
 ## [2.4.1]
 
 ### Fixed
