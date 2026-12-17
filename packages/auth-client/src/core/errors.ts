@@ -172,6 +172,25 @@ export class DeviceMismatchError extends SessionExpiredError {
 // Adaptery (`/react`, `/vue`) są osobnymi entry bundla — każdy ma własną kopię
 // klas błędów, więc `instanceof` na błędzie rzuconym przez klienta z głównego
 // entry bywa fałszywy. Porównujemy po polu `name` (literał, odporny na minifikację).
+// Cloudflare Turnstile (2.4.0) z loginu — hasło NIE było sprawdzane.
+//   unavailable=false: 403 `turnstile_failed` — token brak / odrzucony; rozwiąż widget ponownie.
+//   unavailable=true:  503 `turnstile_unavailable` — Cloudflare nie odpowiada (fail-closed); spróbuj za chwilę.
+export class TurnstileError extends AuthError {
+  override name = 'TurnstileError'
+  readonly unavailable: boolean
+  readonly retryAfter: number | null
+  constructor(
+    message: string,
+    unavailable: boolean,
+    retryAfter: number | null = null,
+    cause?: unknown,
+  ) {
+    super(message, unavailable ? 503 : 403, cause)
+    this.unavailable = unavailable
+    this.retryAfter = retryAfter
+  }
+}
+
 export function isAuthErrorNamed(error: unknown, name: string): boolean {
   return error instanceof Error && error.name === name
 }

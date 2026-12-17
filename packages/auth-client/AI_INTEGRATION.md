@@ -101,6 +101,10 @@ ręczne przechodzą na dev.
   `/react` i `/vue` mają własne kopie klas).
 - **Vue:** natywny `autofocus` nie działa w dialogach montowanych później — szablony ustawiają focus przez `ref` +
   `nextTick`; shadcn-vue `Input` ma pasywny `v-model` — filtrowanie pola kodu przez natywny `@input`.
+- **Turnstile (2.4+):** formularz logowania bierze `useTurnstile()` — `<div ref>` na widget, `turnstileToken` w
+  `login()`, przycisk `disabled={!turnstile.ready}`; `TurnstileError` pokaż inline (widget resetuje się sam). CSP:
+  `https://challenges.cloudflare.com` w `script-src` i `frame-src`. Backend z bundlem: >= 0.8.9 i `login/turnstile`
+  w publicznych trasach `security.yaml`.
 - Nie wprowadzaj drugiej zmiennej env obok istniejącej (np. `VITE_BACKEND_URL`, `VITE_API_URL`, `VITE_API_BASE_URL`).
 
 ## Testy ręczne po wdrożeniu

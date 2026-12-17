@@ -21,6 +21,7 @@ type ServerState = {
   meResponse: { status: number; body: Record<string, unknown> }
   refreshResponse: { status: number; body: Record<string, unknown> }
   loginResponse: Resp
+  turnstileResponse: Resp
   logoutResponse: { status: number; body: Record<string, unknown> }
   refreshCalls: number
   meCalls: number
@@ -43,6 +44,7 @@ export const state: ServerState = {
   meResponse: { status: 200, body: defaultUser() },
   refreshResponse: { status: 200, body: defaultTokens() },
   loginResponse: { status: 200, body: defaultTokens() },
+  turnstileResponse: { status: 200, body: { enabled: false } },
   logoutResponse: { status: 200, body: { message: 'Logged out.' } },
   refreshCalls: 0,
   meCalls: 0,
@@ -65,6 +67,7 @@ export function resetState() {
   state.meResponse = { status: 200, body: defaultUser() }
   state.refreshResponse = { status: 200, body: defaultTokens() }
   state.loginResponse = { status: 200, body: defaultTokens() }
+  state.turnstileResponse = { status: 200, body: { enabled: false } }
   state.logoutResponse = { status: 200, body: { message: 'Logged out.' } }
   state.refreshCalls = 0
   state.meCalls = 0
@@ -146,6 +149,7 @@ const handlers = [
     const r = state.loginResponse as Resp
     return HttpResponse.json(r.body, { status: r.status, headers: r.headers })
   }),
+  http.get(`${BASE_URL}/api/login/turnstile`, () => respond(state.turnstileResponse)),
   http.post(`${BASE_URL}/api/logout`, () => {
     state.logoutCalls += 1
     return HttpResponse.json(state.logoutResponse.body, { status: state.logoutResponse.status })

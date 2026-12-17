@@ -8,3 +8,9 @@ export { AuthBoundary, type AuthBoundaryProps } from './react/AuthBoundary.js'
 export { useAuth } from './react/useAuth.js'
 export { useMfa, type UseMfaVerifyInput } from './react/useMfa.js'
 export { ME_QUERY_KEY } from './react/context.js'
+export {
+  useTurnstile,
+  TURNSTILE_QUERY_KEY,
+  type UseTurnstileOptions,
+  type UseTurnstileResult,
+} from './react/useTurnstile.js'

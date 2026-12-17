@@ -587,6 +587,46 @@ języki, ekran, canvas) bez zewnętrznych bibliotek; hash SHA-256 z kanonicznego
 wspólny wektor testowy). SSR / brak WebCrypto → brak fingerprintu. Wynik cache'owany na czas życia strony.
 `deviceFingerprint: false` wyłącza nagłówek i pole `device` (requesty jak w 2.1).
 
+## Cloudflare Turnstile (2.4+)
+
+Gdy panel ma włączony Turnstile, auth server odrzuca logowanie bez tokenu widgetu (403 `turnstile_failed`, hasło nie
+jest sprawdzane). Panel bez Turnstile — `useTurnstile()` nic nie renderuje, `ready` od razu `true`.
+
+```tsx
+import { isAuthErrorNamed } from '@musikhood-dev/auth-client'
+import { useAuth, useTurnstile } from '@musikhood-dev/auth-client/react'
+
+function LoginForm() {
+  const { login } = useAuth()
+  const turnstile = useTurnstile({ theme: 'light' })
+
+  async function onSubmit(username: string, password: string) {
+    try {
+      await login({ username, password, turnstileToken: turnstile.token })
+    } catch (err) {
+      if (isAuthErrorNamed(err, 'TurnstileError')) {
+        // widget już zresetowany — user rozwiązuje go ponownie
+      }
+    }
+  }
+
+  return (
+    <form>
+      {/* pola */}
+      <div ref={turnstile.ref} />
+      <button disabled={login.isPending || !turnstile.ready}>Zaloguj</button>
+    </form>
+  )
+}
+```
+
+Vue: `const turnstile = useTurnstile()` z `@musikhood-dev/auth-client/vue`, kontener
+`<div :ref="(el) => (turnstile.container.value = el as HTMLElement | null)" />`, token `turnstile.token.value`.
+
+- Token jest jednorazowy (~5 min). Hook resetuje widget po każdej próbie logowania (`login` / `login-error`).
+- CSP: `script-src` i `frame-src` muszą dopuszczać `https://challenges.cloudflare.com`.
+- Bez frameworka: `client.getTurnstileConfig()` + `renderTurnstile(el, { siteKey, action, onToken })`.
+
 ## Wsparcie
 
 - React 18.2+ / 19.x
