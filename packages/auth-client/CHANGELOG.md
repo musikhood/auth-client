@@ -4,6 +4,29 @@ Wszystkie istotne zmiany w `@musikhood-dev/auth-client`.
 
 Format luźno wg [Keep a Changelog](https://keepachangelog.com/); wersjonowanie semver.
 
+## [2.4.0]
+
+Minor, wstecznie zgodny. Cloudflare Turnstile na logowaniu (2026-12): auth server może wymagać widgetu na
+logowaniu hasłem panelu (włączany per panel w panelu administracyjnym; wyłączony = nic się nie zmienia).
+
+### Added
+
+- `client.getTurnstileConfig()` → `{ enabled, siteKey?, action? }` z `GET /api/login/turnstile` (auth server albo
+  backend z bundlem >= 0.8.9; backend bez tej trasy = `{ enabled: false }`).
+- `login({ username, password, turnstileToken })` — token wysyłany jako `turnstile_token`; weryfikuje go tylko serwer.
+- `TurnstileError` (`unavailable`, `retryAfter`): 403 `turnstile_failed` (rozwiąż widget ponownie, hasło nie było
+  sprawdzane) / 503 `turnstile_unavailable` (Cloudflare nie odpowiada — spróbuj za chwilę). Wcześniej 403 kończyło
+  się `LoginForbiddenError`.
+- `useTurnstile()` (React i Vue): pobiera konfigurację, renderuje widget tylko gdy panel go wymaga, daje `token`,
+  `ready` (można wysłać formularz), `widgetError`, i resetuje widget po każdej próbie logowania (token jest
+  jednorazowy — zdarzenia `login` / `login-error`).
+- Core bez frameworka: `loadTurnstile()`, `renderTurnstile(el, { siteKey, action, onToken })`.
+
+### Uwagi
+
+- CSP strony logowania musi dopuszczać `https://challenges.cloudflare.com` w `script-src` i `frame-src`.
+- Szablony `init` nie mają jeszcze widgetu — dodaj go ręcznie (przykład w README, sekcja Turnstile).
+
 ## [2.3.2]
 
 Patch, wstecznie zgodny. Przygotowanie pod auth_core bez tokenów w body (audyt W3, 2026-12).

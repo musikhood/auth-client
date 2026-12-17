@@ -21,6 +21,8 @@ export const ENDPOINTS = {
   sessionMfa: '/api/session/mfa',
   mfaEnrollmentRequest: '/api/mfa/enrollment/request',
   mfaEnrollmentConfirm: '/api/mfa/enrollment/confirm',
+  // Cloudflare Turnstile (2.4.0) — ustawienia widgetu strony logowania
+  loginTurnstile: '/api/login/turnstile',
 } as const
 
 export const DEVICE_FP_HEADER = 'X-Device-Fp'
@@ -41,6 +43,9 @@ export const AUTH_CODES = {
   mfaStepUp: 'mfa_step_up',
   deviceMismatch: 'device_mismatch',
   deviceMismatchRecheck: 'device_mismatch_recheck',
+  // Cloudflare Turnstile (2.4.0): 403 — rozwiąż widget ponownie; 503 — Cloudflare nie odpowiada
+  turnstileFailed: 'turnstile_failed',
+  turnstileUnavailable: 'turnstile_unavailable',
 } as const
 
 // 401-ki, które NIE oznaczają wygasłego access tokena — nie odpalamy na nich refreshu.

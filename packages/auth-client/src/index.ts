@@ -31,6 +31,7 @@ export {
   PanelAccessDeniedError,
   SessionExpiredError,
   TooManyAttemptsError,
+  TurnstileError,
   isAuthErrorNamed,
 } from './core/errors.js'
 export type { MfaInvalidCodeReason } from './core/errors.js'
@@ -38,6 +39,7 @@ export type {
   AuthClientConfig,
   AuthUser,
   LoginCredentials,
+  TurnstileConfig,
   TokenResponse,
   LogoutResponse,
   AuthEvents,
@@ -52,3 +54,6 @@ export type {
   MfaStepUpInput,
   MfaVerifyInput,
 } from './core/types.js'
+// Cloudflare Turnstile (2.4.0) — framework-agnostic: ładowanie skryptu i render widgetu.
+export { loadTurnstile, renderTurnstile, TURNSTILE_SCRIPT_URL } from './core/turnstile.js'
+export type { TurnstileHandle, TurnstileWidgetOptions } from './core/turnstile.js'

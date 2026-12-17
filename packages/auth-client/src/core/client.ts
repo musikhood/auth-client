@@ -27,6 +27,7 @@ import {
   PanelAccessDeniedError,
   SessionExpiredError,
   TooManyAttemptsError,
+  TurnstileError,
 } from './errors.js'
 import type {
   AuthClientConfig,
@@ -43,6 +44,7 @@ import type {
   MfaStepUpInput,
   MfaVerifyInput,
   TokenResponse,
+  TurnstileConfig,
 } from './types.js'
 
 export type AuthClient = {
@@ -57,6 +59,9 @@ export type AuthClient = {
   delete<T = unknown>(url: string, config?: RequestConfig): Promise<T>
 
   login(credentials: LoginCredentials): Promise<TokenResponse>
+  // Cloudflare Turnstile (2.4.0): ustawienia widgetu strony logowania. Backend bez tej trasy
+  // (404) = { enabled: false }. Inne błędy (sieć, 5xx) są rzucane.
+  getTurnstileConfig(): Promise<TurnstileConfig>
   // Domyślnie po logout paczka redirectuje na loginPath (jeśli skonfigurowane).
   // `redirect: false` blokuje auto-redirect — przydatne gdy assertRoles chce
   // ręcznie redirectować na forbiddenPath zamiast loginPath.
@@ -338,11 +343,15 @@ export function createAuthClient(config: AuthClientConfig): AuthClient {
     delete: (url, rc) => request({ ...rc, method: 'DELETE', url }),
 
     async login(credentials) {
+      const { turnstileToken, ...fields } = credentials
       try {
         const tokens = await request<TokenResponse>({
           method: 'POST',
           url: ENDPOINTS.login,
-          data: await withDevice({ ...credentials }),
+          data: await withDevice({
+            ...fields,
+            ...(turnstileToken ? { turnstile_token: turnstileToken } : {}),
+          }),
         })
         emitter.emit('login', tokens)
         return tokens
@@ -367,6 +376,11 @@ export function createAuthClient(config: AuthClientConfig): AuthClient {
             const url = typeof body.enrollment_url === 'string' ? body.enrollment_url : null
             mapped = new MfaEnrollmentRequiredError(url, message, err)
             setMfaState({ ...IDLE_MFA, stage: 'enrollment', enrollmentUrl: url })
+          } else if (
+            (status === 403 && body.code === AUTH_CODES.turnstileFailed) ||
+            (status === 503 && body.code === AUTH_CODES.turnstileUnavailable)
+          ) {
+            mapped = new TurnstileError(message, status === 503, retryAfterSeconds(err), err)
           } else if (status === 429)
             mapped = new TooManyAttemptsError(retryAfterSeconds(err), message, err)
           else if (status === 401) mapped = new InvalidCredentialsError(message, err)
@@ -374,6 +388,27 @@ export function createAuthClient(config: AuthClientConfig): AuthClient {
         }
         emitter.emit('login-error', mapped)
         throw mapped
+      }
+    },
+
+    async getTurnstileConfig() {
+      try {
+        const data = await request<Partial<TurnstileConfig>>({
+          method: 'GET',
+          url: ENDPOINTS.loginTurnstile,
+        })
+        if (data?.enabled !== true || typeof data.siteKey !== 'string' || data.siteKey === '') {
+          return { enabled: false }
+        }
+        return {
+          enabled: true,
+          siteKey: data.siteKey,
+          action: typeof data.action === 'string' && data.action !== '' ? data.action : undefined,
+        }
+      } catch (err) {
+        // Backend bez Turnstile (starszy bundle / auth server).
+        if (isAxiosError(err) && err.response?.status === 404) return { enabled: false }
+        throw err
       }
     },
 

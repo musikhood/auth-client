@@ -16,6 +16,16 @@ export type AuthUser = {
 export type LoginCredentials = {
   username: string
   password: string
+  // Token widgetu Cloudflare Turnstile (2.4.0) — wymagany, gdy getTurnstileConfig() zwraca
+  // enabled. Jednorazowy: po każdej próbie logowania widget trzeba zresetować (useTurnstile robi to sam).
+  turnstileToken?: string | null
+}
+
+// Ustawienia widgetu Cloudflare Turnstile strony logowania (2.4.0). Tylko wartości publiczne.
+export type TurnstileConfig = {
+  enabled: boolean
+  siteKey?: string
+  action?: string
 }
 
 // ---- 2FA (2.2.0) ----
