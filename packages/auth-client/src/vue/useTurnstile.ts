@@ -105,7 +105,8 @@ export function useTurnstile(options: UseTurnstileOptions = {}): UseTurnstileRet
     configError: computed(() => config.error.value ?? null),
     token,
     widgetError,
-    ready: computed(() => config.isSuccess.value && (!enabled.value || token.value !== null)),
+    // Fail-open only for the widget: a config read error must not block the login form.
+    ready: computed(() => !config.isLoading.value && (!enabled.value || token.value !== null)),
     container,
     reset,
   }

@@ -4,6 +4,14 @@ Wszystkie istotne zmiany w `@musikhood-dev/auth-client`.
 
 Format luźno wg [Keep a Changelog](https://keepachangelog.com/); wersjonowanie semver.
 
+## [2.4.1]
+
+### Fixed
+
+- `useTurnstile()` (React / Vue): błąd odczytu konfiguracji (proxy / WAF przed backendem, starszy backend) nie
+  blokuje formularza — `ready` = `true`, bez widgetu. Bezpieczeństwo bez zmian: przy włączonym Turnstile serwer
+  odrzuca login bez tokenu (`TurnstileError`). 2.4.0 nie było publikowane na npm.
+
 ## [2.4.0]
 
 Minor, wstecznie zgodny. Cloudflare Turnstile na logowaniu (2026-12): auth server może wymagać widgetu na
