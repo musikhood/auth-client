@@ -51,6 +51,17 @@ describe('useTurnstile', () => {
     expect(api.render).not.toHaveBeenCalled()
   })
 
+  it('config read failure (proxy / old backend): form stays usable, no widget', async () => {
+    state.turnstileResponse = { status: 403, body: { error: 'blocked' } }
+    const { api } = fakeTurnstile()
+    const { result } = mount()
+
+    await waitFor(() => expect(result.current?.ready).toBe(true), { timeout: 3000 })
+    expect(result.current?.enabled).toBe(false)
+    expect(result.current?.configError).toBeTruthy()
+    expect(api.render).not.toHaveBeenCalled()
+  })
+
   it('enabled: not ready until solved, token reset after a login attempt', async () => {
     state.turnstileResponse = {
       status: 200,

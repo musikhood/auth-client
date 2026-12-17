@@ -17,7 +17,8 @@ export type UseTurnstileResult = {
   enabled: boolean
   // Config still loading — keep the submit button disabled.
   isLoading: boolean
-  // Config could not be loaded (backend down) — login would fail anyway.
+  // Config could not be loaded — the form works without the widget (the server still refuses
+  // a login without a token when Turnstile is enabled, so this never opens anything).
   configError: Error | null
   // Current single-use token (null until solved / after reset).
   token: string | null
@@ -112,7 +113,8 @@ export function useTurnstile(options: UseTurnstileOptions = {}): UseTurnstileRes
     configError: config.error ?? null,
     token,
     widgetError,
-    ready: config.isSuccess && (!enabled || token !== null),
+    // Fail-open only for the widget: a config read error must not block the login form.
+    ready: !config.isLoading && (!enabled || token !== null),
     ref: setContainer,
     reset,
   }
