@@ -66,6 +66,9 @@ const NON_REFRESHABLE_PATHS = [
   ENDPOINTS.refresh,
   ENDPOINTS.loginMfa,
   ENDPOINTS.mfaEnrollmentConfirm,
+  // Public widget settings of the login page: a 401 here comes from an older backend where the
+  // route is not public yet — never a reason to refresh (or end) the session.
+  ENDPOINTS.loginTurnstile,
 ]
 
 export type ErrorBody = {
