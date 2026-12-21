@@ -46,6 +46,8 @@ export const AUTH_CODES = {
   // Cloudflare Turnstile (2.4.0): 403 — rozwiąż widget ponownie; 503 — Cloudflare nie odpowiada
   turnstileFailed: 'turnstile_failed',
   turnstileUnavailable: 'turnstile_unavailable',
+  // Konfiguracja konta (2.5.0): 403 — poprawne hasło startowe po terminie, admin musi nadać nowe
+  initialPasswordExpired: 'initial_password_expired',
 } as const
 
 // 401-ki, które NIE oznaczają wygasłego access tokena — nie odpalamy na nich refreshu.

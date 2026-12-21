@@ -28,7 +28,7 @@ export function LoginForm() {
       // 401 mfa_required → mfa.stage === 'code': the code step renders below by itself.
       if (isAuthError(error, 'MfaRequiredError')) return
       if (isAuthError(error, 'MfaEnrollmentRequiredError')) {
-        // The panel requires 2FA and the user has none: full navigation to the setup page.
+        // The account needs setup (new password and/or 2FA): full navigation to the URL as received.
         if (error.enrollmentUrl) window.location.assign(error.enrollmentUrl)
         else setFormError(MFA_TEXTS.enrollmentFailed)
         return

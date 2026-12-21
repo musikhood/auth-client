@@ -77,7 +77,7 @@ ręczne przechodzą na dev.
   Wklej fragment z raportu `init` (`INLINE_ERRORS`, `reportAuthError` z toastem aplikacji, listener `login-error`);
   istniejący listener `login-error` zastąp — inaczej błędy pokazywane inline (złe hasło, kod) dostaną też toast.
 - **Istniejąca strona logowania:** zostaw wygląd. W `catch` logowania: `isAuthError(e, 'MfaRequiredError')` → return
-  (krok kodu renderuje się sam), `MfaEnrollmentRequiredError` → `window.location.assign(e.enrollmentUrl)`, reszta →
+  (krok kodu renderuje się sam), `MfaEnrollmentRequiredError` (2FA albo wymagana zmiana hasła, `e.setupRequired`) → `window.location.assign(e.enrollmentUrl)` bez zmian w URL, `InitialPasswordExpiredError` → pokaż `e.message`, reszta →
   `loginErrorMessage(e)`. W widoku: `stage === 'code'` → `<MfaCodeForm>` zamiast formularza hasła, w tej samej karcie.
   Wzór: `node_modules/@musikhood-dev/auth-client/templates/{vue,vue-shadcn}/components/auth/LoginForm.vue` /
   `templates/react-*/components/auth/login-form.tsx`.

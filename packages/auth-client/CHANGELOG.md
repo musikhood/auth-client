@@ -4,6 +4,27 @@ Wszystkie istotne zmiany w `@musikhood-dev/auth-client`.
 
 Format luźno wg [Keep a Changelog](https://keepachangelog.com/); wersjonowanie semver.
 
+## [2.5.0]
+
+Minor, wstecznie zgodny. Konfiguracja konta (auth-core od 21.12.2026): hasło startowe od administratora i wymuszona
+zmiana hasła idą tą samą ścieżką co konfiguracja 2FA — 403 `mfa_enrollment_required` po kroku hasła, z linkiem
+`enrollment_url` (teraz także `/set-password`). Starsze wersje działają; 2.5.0 daje tylko lepsze dane i teksty.
+
+### Added
+
+- `MfaEnrollmentRequiredError.setupRequired` (`('password' | 'mfa')[]`, z pola `setup_required`; starszy serwer =
+  `['mfa']`) i getter `passwordChangeRequired`. `message` = tekst z serwera („Wymagana zmiana hasła…” albo o 2FA).
+- `InitialPasswordExpiredError` (podklasa `LoginForbiddenError`) dla 403 `initial_password_expired` — poprawne hasło
+  startowe po terminie ważności; nowe hasło nadaje administrator. Wcześniej `LoginForbiddenError`.
+- Typ `AccountSetupStep`, kod `AUTH_CODES.initialPasswordExpired`.
+- Szablony `init`: tekst `MFA_TEXTS.initialPasswordExpired` w `loginErrorMessage` (wcześniej „Brak dostępu do tego
+  panelu.”). Wygenerowane wcześniej pliki są Twoje — dopisz to ręcznie, jeśli chcesz.
+
+### Uwagi
+
+- Przekierowanie na `enrollmentUrl` bez zmian — kieruj DOKŁADNIE na otrzymany URL (nie składaj go, nie zamieniaj
+  ścieżki), bo może prowadzić na `/setup-2fa` albo `/set-password`.
+
 ## [2.4.2]
 
 ### Fixed

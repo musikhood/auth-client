@@ -16,6 +16,7 @@ import {
   AuthError,
   DeviceMismatchError,
   ForbiddenRoleError,
+  InitialPasswordExpiredError,
   InvalidCredentialsError,
   LoginForbiddenError,
   MfaAlreadyEnabledError,
@@ -28,6 +29,7 @@ import {
   SessionExpiredError,
   TooManyAttemptsError,
   TurnstileError,
+  parseSetupRequired,
 } from './errors.js'
 import type {
   AuthClientConfig,
@@ -374,8 +376,15 @@ export function createAuthClient(config: AuthClientConfig): AuthClient {
             emitter.emit('mfa-required', mfaState)
           } else if (status === 403 && body.code === AUTH_CODES.mfaEnrollmentRequired) {
             const url = typeof body.enrollment_url === 'string' ? body.enrollment_url : null
-            mapped = new MfaEnrollmentRequiredError(url, message, err)
+            mapped = new MfaEnrollmentRequiredError(
+              url,
+              message,
+              err,
+              parseSetupRequired(body.setup_required),
+            )
             setMfaState({ ...IDLE_MFA, stage: 'enrollment', enrollmentUrl: url })
+          } else if (status === 403 && body.code === AUTH_CODES.initialPasswordExpired) {
+            mapped = new InitialPasswordExpiredError(message, err)
           } else if (
             (status === 403 && body.code === AUTH_CODES.turnstileFailed) ||
             (status === 503 && body.code === AUTH_CODES.turnstileUnavailable)

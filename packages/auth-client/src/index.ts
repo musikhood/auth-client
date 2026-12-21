@@ -20,6 +20,7 @@ export {
   AuthError,
   DeviceMismatchError,
   ForbiddenRoleError,
+  InitialPasswordExpiredError,
   InvalidCredentialsError,
   LoginForbiddenError,
   MfaAlreadyEnabledError,
@@ -34,7 +35,7 @@ export {
   TurnstileError,
   isAuthErrorNamed,
 } from './core/errors.js'
-export type { MfaInvalidCodeReason } from './core/errors.js'
+export type { AccountSetupStep, MfaInvalidCodeReason } from './core/errors.js'
 export type {
   AuthClientConfig,
   AuthUser,

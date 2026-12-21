@@ -8,7 +8,9 @@ import { createAuthClient } from '../core/client.js'
 import { BASE_URL, state } from '../test/server.js'
 import { formatRetryAfter, isAuthError, loginErrorMessage, mfaErrorMessage } from '@@/lib/mfa'
 import {
+  InitialPasswordExpiredError,
   InvalidCredentialsError,
+  LoginForbiddenError,
   MfaInvalidCodeError,
   MfaRequiredError,
   TooManyAttemptsError,
@@ -120,6 +122,10 @@ describe('lib/mfa (template)', () => {
     expect(mfaErrorMessage(new Error('x'))).toBeNull()
     expect(loginErrorMessage(new InvalidCredentialsError())).toBe('Nieprawidłowy email lub hasło.')
     expect(loginErrorMessage(new TooManyAttemptsError(120))).toBe(formatRetryAfter(120))
+    expect(loginErrorMessage(new InitialPasswordExpiredError())).toBe(
+      'Hasło startowe wygasło. Poproś administratora o nowe.',
+    )
+    expect(loginErrorMessage(new LoginForbiddenError('x'))).toBe('Brak dostępu do tego panelu.')
     expect(formatRetryAfter(30)).toBe('Zbyt wiele prób. Spróbuj ponownie za 30 s.')
     expect(formatRetryAfter(null)).toBe('Zbyt wiele prób. Spróbuj ponownie później.')
   })
