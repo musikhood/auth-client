@@ -90,20 +90,55 @@ export class MfaRequiredError extends InvalidCredentialsError {
   }
 }
 
-// 403 `mfa_enrollment_required` — panel wymaga 2FA, user go nie ma. Z loginu niesie
-// `enrollmentUrl` (`client.startMfaEnrollment(url)`); z /me (bramka per request)
+// Co konto musi skonfigurować przed sesją (pole `setup_required` odpowiedzi, auth-core od 21.12.2026).
+export type AccountSetupStep = 'password' | 'mfa'
+
+// 403 `mfa_enrollment_required` — konto wymaga konfiguracji przed sesją. Nazwa historyczna:
+// od 2.5.0 obejmuje też wymaganą zmianę hasła (hasło startowe od admina, wymuszona zmiana) —
+// `setupRequired` mówi, czego brakuje (`['mfa']`, `['password']`, `['password', 'mfa']`).
+// Z loginu niesie `enrollmentUrl` — przekieruj na niego DOKŁADNIE taki, jaki przyszedł
+// (/setup-2fa albo /set-password; `client.startMfaEnrollment(url)`). Z /me (bramka per request)
 // `enrollmentUrl` jest null — trzeba poprosić o hasło (requestMfaEnrollment).
 export class MfaEnrollmentRequiredError extends LoginForbiddenError {
   override name = 'MfaEnrollmentRequiredError'
   readonly enrollmentUrl: string | null
+  // Starszy serwer bez pola = `['mfa']` (zachowanie jak w 2.4).
+  readonly setupRequired: AccountSetupStep[]
   constructor(
     enrollmentUrl: string | null,
     message = 'Two-factor authentication setup required',
     cause?: unknown,
+    setupRequired: AccountSetupStep[] = ['mfa'],
   ) {
     super(message, cause)
     this.enrollmentUrl = enrollmentUrl
+    this.setupRequired = setupRequired.length > 0 ? setupRequired : ['mfa']
   }
+
+  // true = konto musi ustawić nowe hasło (link prowadzi na /set-password).
+  get passwordChangeRequired(): boolean {
+    return this.setupRequired.includes('password')
+  }
+}
+
+// 403 `initial_password_expired` — poprawne hasło startowe po terminie ważności. Sesji nie ma
+// i nie będzie: administrator musi nadać nowe hasło startowe. Podklasa LoginForbiddenError
+// (stary kod łapiący 403 z loginu dalej działa); `message` = tekst z serwera do pokazania.
+export class InitialPasswordExpiredError extends LoginForbiddenError {
+  override name = 'InitialPasswordExpiredError'
+  constructor(
+    message = 'Initial password expired — ask an administrator for a new one',
+    cause?: unknown,
+  ) {
+    super(message, cause)
+  }
+}
+
+// Wartości `setup_required` z body; nieznane pomijane, brak / pusto = ['mfa'].
+export function parseSetupRequired(value: unknown): AccountSetupStep[] {
+  if (!Array.isArray(value)) return ['mfa']
+  const steps = value.filter((v): v is AccountSetupStep => v === 'password' || v === 'mfa')
+  return steps.length > 0 ? steps : ['mfa']
 }
 
 // 403 `mfa_step_up` — sesja żyje, ale ten panel wymaga potwierdzenia kodem 2FA

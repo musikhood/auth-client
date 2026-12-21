@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { createAuthClient } from './client.js'
 import {
   DeviceMismatchError,
+  InitialPasswordExpiredError,
   InvalidCredentialsError,
   LoginForbiddenError,
   MfaAlreadyEnabledError,
@@ -91,6 +92,50 @@ describe('login — kody 2FA', () => {
     expect(err).toBeInstanceOf(LoginForbiddenError)
     expect((err as MfaEnrollmentRequiredError).enrollmentUrl).toBe('https://auth/setup-2fa?token=x')
     expect(client.getMfaState().stage).toBe('enrollment')
+    // Starszy serwer bez setup_required = tylko 2FA (zachowanie 2.4).
+    expect((err as MfaEnrollmentRequiredError).setupRequired).toEqual(['mfa'])
+    expect((err as MfaEnrollmentRequiredError).passwordChangeRequired).toBe(false)
+  })
+
+  it('403 mfa_enrollment_required z setup_required → wymagana zmiana hasła, URL bez zmian', async () => {
+    state.loginResponse = {
+      status: 403,
+      body: {
+        error: 'Wymagana zmiana hasła. Ustaw nowe hasło, aby kontynuować.',
+        code: 'mfa_enrollment_required',
+        enrollment_url: 'https://auth/set-password?token=x',
+        setup_required: ['password', 'mfa', 'unknown'],
+      },
+    }
+    const client = newClient()
+    const err = await client.login({ username: 'x', password: 'y' }).catch((e: unknown) => e)
+    expect(err).toBeInstanceOf(MfaEnrollmentRequiredError)
+    const e = err as MfaEnrollmentRequiredError
+    expect(e.enrollmentUrl).toBe('https://auth/set-password?token=x')
+    expect(e.setupRequired).toEqual(['password', 'mfa'])
+    expect(e.passwordChangeRequired).toBe(true)
+    expect(e.message).toBe('Wymagana zmiana hasła. Ustaw nowe hasło, aby kontynuować.')
+    expect(client.getMfaState()).toMatchObject({
+      stage: 'enrollment',
+      enrollmentUrl: 'https://auth/set-password?token=x',
+    })
+  })
+
+  it('403 initial_password_expired → InitialPasswordExpiredError (podklasa LoginForbiddenError)', async () => {
+    state.loginResponse = {
+      status: 403,
+      body: {
+        error: 'Hasło startowe wygasło. Poproś administratora o nowe.',
+        code: 'initial_password_expired',
+      },
+    }
+    const client = newClient()
+    const err = await client.login({ username: 'x', password: 'y' }).catch((e: unknown) => e)
+    expect(err).toBeInstanceOf(InitialPasswordExpiredError)
+    expect(err).toBeInstanceOf(LoginForbiddenError)
+    expect((err as Error).message).toBe('Hasło startowe wygasło. Poproś administratora o nowe.')
+    expect(client.getMfaState().stage).toBe('idle')
+    expect(state.refreshCalls).toBe(0)
   })
 
   it('429 → TooManyAttemptsError z retryAfter', async () => {
